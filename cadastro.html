@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro — Tons Personalizados</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Cadastro</h1>
+
+        <form id="formCadastro">
+            <label>Nome:</label>
+            <input type="text" id="nome">
+
+            <label>Email:</label>
+            <input type="email" id="email">
+
+            <label>Senha:</label>
+            <input type="password" id="senha">
+
+            <label>Confirmar Senha:</label>
+            <input type="password" id="confirmarSenha">
+
+            <button type="button" class="btn-primario" onclick="cadastrar()">Cadastrar</button>
+        </form>
+
+        <p id="mensagem" class="mensagem"></p>
+
+        <div class="links">
+            <a href="login.html">Ja tem conta? Entrar</a> |
+            <a href="home.html">Voltar</a>
+        </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script>
+
+    async function cadastrar() {
+        if (!validarNome(nome.value)) {
+            document.getElementById('mensagem').textContent = 'Nome deve ter mais de 2 caracteres.'
+            return
+        }
+        if (!validarEmail(email.value)) {
+            document.getElementById('mensagem').textContent = 'Email deve conter @.'
+            return
+        }
+        if (!validarSenha(senha.value)) {
+            document.getElementById('mensagem').textContent = 'Senha: minimo 8 caracteres, 1 maiuscula, 1 minuscula e 1 especial.'
+            return
+        }
+        if (!validarSenhasIguais(senha.value, confirmarSenha.value)) {
+            document.getElementById('mensagem').textContent = 'As senhas nao coincidem.'
+            return
+        }
+
+        const resposta = await fetch('http://localhost:8080/usuario', {
+            method: "POST",
+            headers: {
+                'content-type': "application/json"
+            },
+            body: JSON.stringify({
+                nome: nome.value,
+                email: email.value,
+                senha: senha.value
+            })
+        })
+        console.log('resposta', resposta)
+
+        const texto = await resposta.text()
+        console.log('texto', texto)
+
+        document.getElementById('mensagem').textContent = texto
+
+        if (resposta.ok) {
+            setTimeout(function () { window.location.href = 'login.html' }, 2000)
+        }
+    }
+    </script>
+</body>
+</html>

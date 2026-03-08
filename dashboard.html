@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Area do Usuario — Tons Personalizados</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container" style="max-width: 600px;">
+        <h1>Area do Usuario</h1>
+        <p id="saudacao"></p>
+        <button class="btn-secundario" onclick="sair()">Sair</button>
+
+        <hr>
+
+        <!-- BUSCAR USUARIO -->
+        <h2>Buscar Usuario</h2>
+        <label>
+            <input type="radio" name="tipoBusca" value="nome" checked> Nome
+        </label>
+        <label>
+            <input type="radio" name="tipoBusca" value="email"> Email
+        </label>
+        <br><br>
+        <input type="text" id="campoBusca" placeholder="Digite o nome ou email">
+        <button class="btn-primario" onclick="buscar()">Buscar</button>
+        <p id="resultadoBusca" class="resultado"></p>
+
+        <hr>
+
+        <!-- EDITAR MEUS DADOS -->
+        <h2>Meus Dados</h2>
+        <form id="formEditar">
+            <label>Nome:</label>
+            <input type="text" id="editNome">
+
+            <label>Email:</label>
+            <input type="email" id="editEmail">
+
+            <label>Nova Senha (deixe vazio para manter):</label>
+            <input type="password" id="editSenha">
+
+            <button type="button" class="btn-primario" onclick="salvarDados()">Salvar</button>
+        </form>
+        <p id="mensagemEditar" class="mensagem"></p>
+
+        <hr>
+
+        <!-- APAGAR CONTA -->
+        <h2>Apagar Conta</h2>
+        <p>Essa acao e irreversivel.</p>
+        <button class="btn-perigo" onclick="apagarConta()">Apagar Minha Conta</button>
+        <p id="mensagemApagar" class="mensagem"></p>
+    </div>
+
+
+
+
+
+
+    <script src="js/utils.js"></script>
+    <script>
+    const usuario = JSON.parse(localStorage.getItem('usuario'))
+
+    if (!usuario) {
+        window.location.href = 'login.html'
+    } else {
+        document.getElementById('saudacao').textContent = 'Ola, ' + usuario.nome + '!'
+        editNome.value = usuario.nome
+        editEmail.value = usuario.email
+    }
+
+    async function buscar() {
+        const tipo = document.querySelector('input[name="tipoBusca"]:checked').value
+        const termo = campoBusca.value
+        const endpoint = tipo === 'email'
+            ? '/usuario/email/' + termo
+            : '/usuario/' + termo
+
+        const resposta = await fetch('http://localhost:8080' + endpoint)
+        console.log('resposta', resposta)
+
+        const dados = await resposta.json()
+        console.log('dados', dados)
+
+        document.getElementById('resultadoBusca').textContent = 'Nome: ' + dados.nome + ' | Email: ' + dados.email
+    }
+
+    async function salvarDados() {
+        const resposta = await fetch('http://localhost:8080/usuario/' + usuario.id, {
+            method: "PUT",
+            headers: {
+                'content-type': "application/json"
+            },
+            body: JSON.stringify({
+                nome: editNome.value,
+                email: editEmail.value,
+                senha: editSenha.value || usuario.senha
+            })
+        })
+        console.log('resposta', resposta)
+
+        const texto = await resposta.text()
+        console.log('texto', texto)
+
+        document.getElementById('mensagemEditar').textContent = texto
+
+        if (resposta.ok) {
+            usuario.nome = editNome.value
+            usuario.email = editEmail.value
+            localStorage.setItem('usuario', JSON.stringify(usuario))
+            document.getElementById('saudacao').textContent = 'Ola, ' + usuario.nome + '!'
+        }
+    }
+
+    async function apagarConta() {
+        if (!confirm('Tem certeza que deseja apagar sua conta?')) return
+
+        const resposta = await fetch('http://localhost:8080/usuario/' + usuario.id, {
+            method: "DELETE"
+        })
+        console.log('resposta', resposta)
+
+        const texto = await resposta.text()
+        console.log('texto', texto)
+
+        localStorage.removeItem('usuario')
+        alert('Conta apagada.')
+        window.location.href = 'home.html'
+    }
+
+    function sair() {
+        localStorage.removeItem('usuario')
+        window.location.href = 'home.html'
+    }
+    </script>
+</body>
+</html>
